@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Online Fee Payment and Billing System | Hackathon 2026</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Chart.js for Admin Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- AUTHENTICATION SCREEN (LOGIN / REGISTER) -->
+  <section id="auth-section" class="auth-section">
+    <div class="auth-wrapper">
+      <div class="auth-brand-side">
+        <div class="brand-badge">
+          <i class="fa-solid fa-graduation-cap"></i>
+          <span>SRU Institute</span>
+        </div>
+        <h1>Online Fee Payment & Billing System</h1>
+        <p class="subtitle">Problem Statement 33 • 12-Hour Hackathon Project</p>
+        <div class="feature-bullets">
+          <div class="bullet-item">
+            <i class="fa-solid fa-shield-halved"></i>
+            <div>
+              <strong>Secure MySQL ACID Transactions</strong>
+              <span>Guaranteed consistency between payment receipts & fee records.</span>
+            </div>
+          </div>
+          <div class="bullet-item">
+            <i class="fa-solid fa-bolt"></i>
+            <div>
+              <strong>Instant Payment Simulation</strong>
+              <span>One-click mock payments with dynamic transaction ID generation.</span>
+            </div>
+          </div>
+          <div class="bullet-item">
+            <i class="fa-solid fa-file-invoice-dollar"></i>
+            <div>
+              <strong>Official Printable Receipts</strong>
+              <span>Downloadable digital invoices formatted for printing or PDF export.</span>
+            </div>
+          </div>
+          <div class="bullet-item">
+            <i class="fa-solid fa-chart-pie"></i>
+            <div>
+              <strong>Admin Analytics & Reports</strong>
+              <span>Live collection charts, pending fee tracking, and batch summaries.</span>
+            </div>
+          </div>
+        </div>
+        <div class="tech-stack-badges">
+          <span>Node.js</span>
+          <span>Express</span>
+          <span>MySQL</span>
+          <span>Chart.js</span>
+          <span>JWT</span>
+        </div>
+      </div>
+
+      <div class="auth-form-side">
+        <div class="auth-card">
+          <!-- Auth Tabs -->
+          <div class="auth-tabs">
+            <button class="auth-tab-btn active" id="tab-login-btn" onclick="switchAuthTab('login')">
+              <i class="fa-solid fa-right-to-bracket"></i> Sign In
+            </button>
+            <button class="auth-tab-btn" id="tab-register-btn" onclick="switchAuthTab('register')">
+              <i class="fa-solid fa-user-plus"></i> Register
+            </button>
+          </div>
+
+          <!-- Quick Demo Logins for Judges -->
+          <div class="demo-pills">
+            <span class="demo-label">Demo One-Click:</span>
+            <button type="button" class="btn-demo-pill" onclick="quickFillLogin('rahul@college.edu', 'student123')">
+              <i class="fa-solid fa-user-graduate"></i> Student (Rahul)
+            </button>
+            <button type="button" class="btn-demo-pill" onclick="quickFillLogin('admin@college.edu', 'admin123')">
+              <i class="fa-solid fa-user-shield"></i> Administrator
+            </button>
+          </div>
+
+          <!-- LOGIN FORM -->
+          <form id="login-form" class="auth-form" onsubmit="handleLogin(event)">
+            <div class="form-group">
+              <label for="login-email"><i class="fa-regular fa-envelope"></i> Email Address</label>
+              <input type="email" id="login-email" placeholder="e.g. rahul@college.edu" required autocomplete="username">
+            </div>
+            <div class="form-group">
+              <label for="login-password"><i class="fa-solid fa-lock"></i> Password</label>
+              <input type="password" id="login-password" placeholder="Enter your password" required autocomplete="current-password">
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" id="btn-login-submit">
+              <span>Sign In to Dashboard</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </form>
+
+          <!-- REGISTER FORM -->
+          <form id="register-form" class="auth-form hidden" onsubmit="handleRegister(event)">
+            <div class="form-group">
+              <label for="reg-name"><i class="fa-regular fa-user"></i> Full Name</label>
+              <input type="text" id="reg-name" placeholder="e.g. Sneha Reddy" required>
+            </div>
+            <div class="form-group">
+              <label for="reg-email"><i class="fa-regular fa-envelope"></i> Email Address</label>
+              <input type="email" id="reg-email" placeholder="e.g. sneha@college.edu" required>
+            </div>
+            <div class="form-row">
+              <div class="form-group col-half">
+                <label for="reg-role"><i class="fa-solid fa-id-badge"></i> Account Role</label>
+                <select id="reg-role" onchange="toggleRegStudentFields()">
+                  <option value="student" selected>Student</option>
+                  <option value="admin">Administrator</option>
+                </select>
+              </div>
+              <div class="form-group col-half">
+                <label for="reg-year"><i class="fa-regular fa-calendar"></i> Academic Year</label>
+                <select id="reg-year">
+                  <option value="1">Year 1 (Freshman)</option>
+                  <option value="2">Year 2 (Sophomore)</option>
+                  <option value="3" selected>Year 3 (Junior)</option>
+                  <option value="4">Year 4 (Senior)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group" id="reg-course-container">
+              <label for="reg-course"><i class="fa-solid fa-book-open"></i> Department / Course</label>
+              <input type="text" id="reg-course" placeholder="e.g. Computer Science & Engineering" value="Computer Science & Engineering">
+            </div>
+            <div class="form-group">
+              <label for="reg-password"><i class="fa-solid fa-lock"></i> Create Password</label>
+              <input type="password" id="reg-password" placeholder="Minimum 6 characters" minlength="6" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" id="btn-register-submit">
+              <span>Create Account</span>
+              <i class="fa-solid fa-user-check"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN APPLICATION SHELL (AFTER LOGIN) -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Top Navigation Header -->
+    <header class="top-nav">
+      <div class="nav-brand">
+        <div class="brand-icon">
+          <i class="fa-solid fa-building-columns"></i>
+        </div>
+        <div class="brand-text">
+          <h2 id="institution-header-name">SRU Institute of Engineering & Technology</h2>
+          <span>Online Fee Payment & Billing Portal</span>
+        </div>
+      </div>
+
+      <div class="nav-user-actions">
+        <div class="user-profile-badge">
+          <div class="avatar-circle" id="user-avatar-initials">ST</div>
+          <div class="user-meta">
+            <span class="user-display-name" id="user-display-name">Loading...</span>
+            <span class="user-role-tag" id="user-role-tag">Student</span>
+          </div>
+        </div>
+        <button class="btn btn-outline-danger btn-sm" onclick="handleLogout()" title="Logout">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- App Body with Sidebar & Content Area -->
+    <div class="app-body">
+      <!-- SIDEBAR NAVIGATION -->
+      <aside class="sidebar">
+        <!-- Student Nav Items -->
+        <div id="student-nav-menu" class="nav-menu">
+          <div class="menu-label">STUDENT PORTAL</div>
+          <button class="nav-item active" onclick="navigateTab('student-dashboard')">
+            <i class="fa-solid fa-gauge-high"></i>
+            <span>Overview</span>
+          </button>
+          <button class="nav-item" onclick="navigateTab('student-fees')">
+            <i class="fa-solid fa-receipt"></i>
+            <span>Fee Details & Pay</span>
+          </button>
+          <button class="nav-item" onclick="navigateTab('student-history')">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <span>Payment History</span>
+          </button>
+        </div>
+
+        <!-- Admin Nav Items -->
+        <div id="admin-nav-menu" class="nav-menu hidden">
+          <div class="menu-label">ADMINISTRATION</div>
+          <button class="nav-item active" onclick="navigateTab('admin-dashboard')">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Analytics & Reports</span>
+          </button>
+          <button class="nav-item" onclick="navigateTab('admin-fees')">
+            <i class="fa-solid fa-tags"></i>
+            <span>Fee Structures</span>
+          </button>
+          <button class="nav-item" onclick="navigateTab('admin-assign')">
+            <i class="fa-solid fa-hand-holding-dollar"></i>
+            <span>Fee Assignment</span>
+          </button>
+          <button class="nav-item" onclick="navigateTab('admin-students')">
+            <i class="fa-solid fa-users"></i>
+            <span>Student Records</span>
+          </button>
+          <button class="nav-item" onclick="navigateTab('admin-pending')">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span>Pending & Overdue</span>
+          </button>
+          <button class="nav-item" onclick="navigateTab('admin-transactions')">
+            <i class="fa-solid fa-money-bill-transfer"></i>
+            <span>All Transactions</span>
+          </button>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="db-status-badge">
+            <span class="status-dot"></span>
+            <span id="db-status-text">MySQL Connected</span>
+          </div>
+          <small class="version-label">Problem Statement 33 • v1.0</small>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT VIEW CONTAINER -->
+      <main class="main-content">
+
+        <!-- ========================================== -->
+        <!-- VIEW: STUDENT DASHBOARD                    -->
+        <!-- ========================================== -->
+        <div id="view-student-dashboard" class="view-panel active">
+          <div class="view-header">
+            <div>
+              <h1 class="view-title">Welcome back, <span id="student-welcome-name">Student</span>!</h1>
+              <p class="view-subtitle" id="student-course-year-banner">B.Tech Computer Science • Year 3</p>
+            </div>
+            <div class="view-actions">
+              <button class="btn btn-primary" onclick="navigateTab('student-fees')">
+                <i class="fa-solid fa-credit-card"></i> Pay Pending Fees
+              </button>
+            </div>
+          </div>
+
+          <!-- Student Metric Cards (Color Coded) -->
+          <div class="metrics-grid">
+            <div class="metric-card card-navy">
+              <div class="metric-icon"><i class="fa-solid fa-wallet"></i></div>
+              <div class="metric-content">
+                <span class="metric-label">Total Assigned Fees</span>
+                <h2 class="metric-value" id="card-student-total">₹0.00</h2>
+                <span class="metric-hint">Current academic session</span>
+              </div>
+            </div>
+            <div class="metric-card card-green">
+              <div class="metric-icon"><i class="fa-solid fa-circle-check"></i></div>
+              <div class="metric-content">
+                <span class="metric-label">Paid Fees</span>
+                <h2 class="metric-value text-green" id="card-student-paid">₹0.00</h2>
+                <span class="metric-badge badge-green">Cleared</span>
+              </div>
+            </div>
+            <div class="metric-card card-red">
+              <div class="metric-icon"><i class="fa-solid fa-hourglass-half"></i></div>
+              <div class="metric-content">
+                <span class="metric-label">Pending Fees</span>
+                <h2 class="metric-value text-red" id="card-student-pending">₹0.00</h2>
+                <span class="metric-badge badge-red">Action Required</span>
+              </div>
+            </div>
+            <div class="metric-card card-yellow">
+              <div class="metric-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+              <div class="metric-content">
+                <span class="metric-label">Overdue Fees</span>
+                <h2 class="metric-value text-yellow" id="card-student-overdue">₹0.00</h2>
+                <span class="metric-badge badge-yellow">Past Due Date</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Action / Urgent Fees Banner -->
+          <div id="urgent-fee-banner" class="alert-banner hidden">
+            <div class="banner-content">
+              <i class="fa-solid fa-bell text-red"></i>
+              <div>
+                <strong>You have pending / overdue fees requiring attention.</strong>
+                <p>Complete payment before the due date to avoid semester registration holds.</p>
+              </div>
+            </div>
+            <button class="btn btn-sm btn-danger" onclick="navigateTab('student-fees')">View Fees</button>
+          </div>
+
+          <!-- Student Quick Fee Table -->
+          <div class="content-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-list-check"></i> Assigned Fee Breakdown</h3>
+              <button class="btn btn-sm btn-light" onclick="loadStudentData()">
+                <i class="fa-solid fa-rotate"></i> Refresh
+              </button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Fee Category</th>
+                    <th>Due Date</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="student-fees-summary-tbody">
+                  <tr><td colspan="5" class="text-center py-4">Loading fee records...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VIEW: STUDENT FEE DETAILS & PAY            -->
+        <!-- ========================================== -->
+        <div id="view-student-fees" class="view-panel">
+          <div class="view-header">
+            <div>
+              <h1 class="view-title">Fee Details & Online Payment</h1>
+              <p class="view-subtitle">Review fee schedule, pay pending dues, and download receipts instantly.</p>
+            </div>
+          </div>
+
+          <div class="content-card">
+            <div class="card-header">
+              <div class="header-filters">
+                <input type="text" id="student-fee-search" class="search-input" placeholder="Search fee category..." oninput="filterStudentFeesTable()">
+                <select id="student-fee-status-filter" class="filter-select" onchange="filterStudentFeesTable()">
+                  <option value="ALL">All Statuses</option>
+                  <option value="Pending">Pending (Red)</option>
+                  <option value="Overdue">Overdue (Yellow)</option>
+                  <option value="Paid">Paid (Green)</option>
+                </select>
+              </div>
+              <span class="records-counter" id="student-fee-count">0 Records</span>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Fee Category</th>
+                    <th>Due Date</th>
+                    <th>Assigned On</th>
+                    <th>Amount Due</th>
+                    <th>Status</th>
+                    <th>Payment Action</th>
+                  </tr>
+                </thead>
+                <tbody id="student-all-fees-tbody">
+                  <tr><td colspan="6" class="text-center py-4">Loading fees...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VIEW: STUDENT PAYMENT HISTORY              -->
+        <!-- ========================================== -->
+        <div id="view-student-history" class="view-panel">
+          <div class="view-header">
+            <div>
+              <h1 class="view-title">Transaction History & Receipts</h1>
+              <p class="view-subtitle">Complete ledger of your completed and simulated transactions.</p>
+            </div>
+          </div>
+
+          <div class="content-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-clock-rotate-left"></i> Previous Payments</h3>
+              <button class="btn btn-sm btn-light" onclick="loadStudentPayments()">
+                <i class="fa-solid fa-rotate"></i> Refresh
+              </button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Transaction ID</th>
+                    <th>Fee Category</th>
+                    <th>Amount Paid</th>
+                    <th>Payment Mode</th>
+                    <th>Payment Date</th>
+                    <th>Status</th>
+                    <th>Official Receipt</th>
+                  </tr>
+                </thead>
+                <tbody id="student-payment-history-tbody">
+                  <tr><td colspan="7" class="text-center py-4">Loading transaction history...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VIEW: ADMIN DASHBOARD & REPORTS (CHARTS)   -->
+        <!-- ========================================== -->
+        <div id="view-admin-dashboard" class="view-panel">
+          <div class="view-header">
+            <div>
+              <h1 class="view-title">Executive Analytics & Reports</h1>
+              <p class="view-subtitle">Real-time collections, outstanding dues, and departmental analytics.</p>
+            </div>
+            <div class="view-actions">
+              <button class="btn btn-outline-primary" onclick="saveReportSnapshot()">
+                <i class="fa-solid fa-camera"></i> Save Snapshot to DB
+              </button>
+              <button class="btn btn-primary" onclick="loadAdminReports()">
+                <i class="fa-solid fa-rotate"></i> Refresh Data
+              </button>
+            </div>
+          </div>
+
+          <!-- Admin Metric Cards -->
+          <div class="metrics-grid">
+            <div class="metric-card card-navy">
+              <div class="metric-icon"><i class="fa-solid fa-users"></i></div>
+              <div class="metric-content">
+                <span class="metric-label">Enrolled Students</span>
+                <h2 class="metric-value" id="admin-card-students">0</h2>
+                <span class="metric-hint">Active student accounts</span>
+              </div>
+            </div>
+            <div class="metric-card card-green">
+              <div class="metric-icon"><i class="fa-solid fa-money-check-dollar"></i></div>
+              <div class="metric-content">
+                <span class="metric-label">Total Collected</span>
+                <h2 class="metric-value text-green" id="admin-card-collected">₹0.00</h2>
+                <span class="metric-badge badge-green">In Bank Account</span>
+              </div>
+            </div>
+            <div class="metric-card card-red">
+              <div class="metric-icon"><i class="fa-solid fa-circle-pause"></i></div>
+              <div class="metric-content">
+                <span class="metric-label">Total Pending</span>
+                <h2 class="metric-value text-red" id="admin-card-pending">₹0.00</h2>
+                <span class="metric-badge badge-red">Unpaid Dues</span>
+              </div>
+            </div>
+            <div class="metric-card card-yellow">
+              <div class="metric-icon"><i class="fa-solid fa-fire"></i></div>
+              <div class="metric-content">
+                <span class="metric-label">Total Overdue</span>
+                <h2 class="metric-value text-yellow" id="admin-card-overdue">₹0.00</h2>
+                <span class="metric-badge badge-yellow">Past Due Date</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Row 1 -->
+          <div class="charts-grid">
+            <!-- Chart 1: Status Distribution Doughnut -->
+            <div class="content-card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-chart-pie"></i> Fee Collection Ratio (Status)</h3>
+              </div>
+              <div class="chart-container" style="position: relative; height: 300px;">
+                <canvas id="chart-status-doughnut"></canvas>
+              </div>
+            </div>
+
+            <!-- Chart 2: Category Collection Bar Chart -->
+            <div class="content-card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-chart-column"></i> Category-wise Collection Summary</h3>
+              </div>
+              <div class="chart-container" style="position: relative; height: 300px;">
+                <canvas id="chart-category-bar"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Row 2 -->
+          <div class="charts-grid mt-4">
+            <!-- Chart 3: Batch-wise Breakdown -->
+            <div class="content-card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-users-rectangle"></i> Batch & Year-wise Distribution</h3>
+              </div>
+              <div class="chart-container" style="position: relative; height: 300px;">
+                <canvas id="chart-batch-bar"></canvas>
+              </div>
+            </div>
+
+            <!-- Chart 4: Payment Mode Breakdown (Online vs Offline) -->
+            <div class="content-card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-credit-card"></i> Payment Channel Breakdown</h3>
+              </div>
+              <div class="chart-container" style="position: relative; height: 300px;">
+                <canvas id="chart-channel-pie"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Category Summary Table -->
+          <div class="content-card mt-4">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-table-list"></i> Category-wise Financial Ledger</h3>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th>Total Assigned</th>
+                    <th>Collected (₹)</th>
+                    <th>Pending (₹)</th>
+                    <th>Overdue (₹)</th>
+                    <th>Collection Rate</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-category-ledger-tbody">
+                  <tr><td colspan="6" class="text-center py-3">Loading category ledger...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VIEW: ADMIN FEE STRUCTURES                 -->
+        <!-- ========================================== -->
+        <div id="view-admin-fees" class="view-panel">
+          <div class="view-header">
+            <div>
+              <h1 class="view-title">Fee Structure Management</h1>
+              <p class="view-subtitle">Define institution fee categories, base amounts, and semester due dates.</p>
+            </div>
+            <div class="view-actions">
+              <button class="btn btn-primary" onclick="openAddFeeStructureModal()">
+                <i class="fa-solid fa-plus"></i> Add Fee Structure
+              </button>
+            </div>
+          </div>
+
+          <div class="content-card">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Fee ID</th>
+                    <th>Category Name</th>
+                    <th>Amount</th>
+                    <th>Due Date</th>
+                    <th>Days Remaining / Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-fee-structures-tbody">
+                  <tr><td colspan="6" class="text-center py-4">Loading fee structures...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VIEW: ADMIN FEE ASSIGNMENT                 -->
+        <!-- ========================================== -->
+        <div id="view-admin-assign" class="view-panel">
+          <div class="view-header">
+            <div>
+              <h1 class="view-title">Assign Fees to Students</h1>
+              <p class="view-subtitle">Assign fee structures to individual students or in bulk by Course & Year.</p>
+            </div>
+          </div>
+
+          <div class="assignment-layout">
+            <!-- Assignment Form Card -->
+            <div class="content-card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-file-invoice"></i> Fee Assignment Form</h3>
+              </div>
+              <form id="assign-fee-form" class="p-4" onsubmit="handleAssignFee(event)">
+                <div class="form-group">
+                  <label for="assign-fee-id"><i class="fa-solid fa-tag"></i> Select Fee Structure *</label>
+                  <select id="assign-fee-id" required onchange="updateAssignDefaultAmount()">
+                    <option value="">-- Choose Fee Structure --</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="assign-target-type"><i class="fa-solid fa-bullseye"></i> Assignment Target *</label>
+                  <select id="assign-target-type" onchange="toggleAssignTargetFields()">
+                    <option value="batch">Bulk Assign by Course & Year</option>
+                    <option value="student">Individual Student</option>
+                    <option value="all">All Registered Students</option>
+                  </select>
+                </div>
+
+                <!-- Batch Selection Fields -->
+                <div id="assign-batch-fields" class="form-row">
+                  <div class="form-group col-half">
+                    <label for="assign-course"><i class="fa-solid fa-graduation-cap"></i> Course / Department</label>
+                    <select id="assign-course">
+                      <option value="All">All Departments</option>
+                      <option value="Computer Science & Engineering">Computer Science & Engineering</option>
+                      <option value="Information Technology">Information Technology</option>
+                      <option value="Electronics & Communication">Electronics & Communication</option>
+                      <option value="Mechanical Engineering">Mechanical Engineering</option>
+                    </select>
+                  </div>
+                  <div class="form-group col-half">
+                    <label for="assign-year"><i class="fa-regular fa-calendar"></i> Academic Year</label>
+                    <select id="assign-year">
+                      <option value="All">All Years</option>
+                      <option value="1">Year 1</option>
+                      <option value="2">Year 2</option>
+                      <option value="3">Year 3</option>
+                      <option value="4">Year 4</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Individual Student Selection Field -->
+                <div id="assign-student-fields" class="form-group hidden">
+                  <label for="assign-student-id"><i class="fa-regular fa-user"></i> Select Student</label>
+                  <select id="assign-student-id">
+                    <option value="">-- Choose Student --</option>
+                  </select>
+                </div>
+
+                <!-- Custom Amount Override (Optional) -->
+                <div class="form-group">
+                  <label for="assign-custom-amount"><i class="fa-solid fa-indian-rupee-sign"></i> Fee Amount (₹)</label>
+                  <input type="number" id="assign-custom-amount" step="0.01" min="1" placeholder="Auto-filled from fee structure">
+                  <small class="form-hint">Leave blank to use the fee structure's standard default amount.</small>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block" id="btn-assign-submit">
+                  <i class="fa-solid fa-check-double"></i> Assign Fee Now
+                </button>
+              </form>
+            </div>
+
+            <!-- Assignment Info / Quick Guidelines -->
+            <div class="content-card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-circle-info"></i> How Fee Assignment Works</h3>
+              </div>
+              <div class="p-4 instruction-box">
+                <div class="step-guide">
+                  <div class="step-badge">1</div>
+                  <div>
+                    <strong>Select Fee Category</strong>
+                    <p>Choose an active fee structure (Tuition, Hostel, Exam, Transport, Lab).</p>
+                  </div>
+                </div>
+                <div class="step-guide">
+                  <div class="step-badge">2</div>
+                  <div>
+                    <strong>Choose Target Audience</strong>
+                    <p>Select whole batches (e.g. 3rd Year CSE) or target an individual student.</p>
+                  </div>
+                </div>
+                <div class="step-guide">
+                  <div class="step-badge">3</div>
+                  <div>
+                    <strong>ACID Enforcement</strong>
+                    <p>Fees are created with <code>Pending</code> status (or <code>Overdue</code> if past due date). Duplicate assignments are skipped.</p>
+                  </div>
+                </div>
+                <div class="step-guide">
+                  <div class="step-badge">4</div>
+                  <div>
+                    <strong>Instant Student Notification</strong>
+                    <p>The fee immediately appears on the student's dashboard for simulated payment.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VIEW: ADMIN STUDENT RECORDS                -->
+        <!-- ========================================== -->
+        <div id="view-admin-students" class="view-panel">
+          <div class="view-header">
+            <div>
+              <h1 class="view-title">Student Records & Ledgers</h1>
+              <p class="view-subtitle">Manage enrolled students, review balances, and add new student profiles.</p>
+            </div>
+            <div class="view-actions">
+              <button class="btn btn-primary" onclick="openAddStudentModal()">
+                <i class="fa-solid fa-user-plus"></i> Add New Student
+              </button>
+            </div>
+          </div>
+
+          <div class="content-card">
+            <div class="card-header">
+              <div class="header-filters">
+                <input type="text" id="admin-student-search" class="search-input" placeholder="Search by name, email, course..." oninput="filterAdminStudentsTable()">
+              </div>
+              <span class="records-counter" id="admin-student-count">0 Students</span>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Student ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Course & Year</th>
+                    <th>Total Assigned</th>
+                    <th>Paid</th>
+                    <th>Pending</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-students-tbody">
+                  <tr><td colspan="8" class="text-center py-4">Loading student records...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VIEW: ADMIN PENDING & OVERDUE FEES         -->
+        <!-- ========================================== -->
+        <div id="view-admin-pending" class="view-panel">
+          <div class="view-header">
+            <div>
+              <h1 class="view-title">Pending & Overdue Collections</h1>
+              <p class="view-subtitle">Track outstanding student dues requiring collection or reminder notices.</p>
+            </div>
+            <div class="view-actions">
+              <button class="btn btn-sm btn-light" onclick="loadAdminPendingFees()">
+                <i class="fa-solid fa-rotate"></i> Refresh List
+              </button>
+            </div>
+          </div>
+
+          <div class="content-card">
+            <div class="card-header">
+              <div class="header-filters">
+                <select id="pending-status-filter" class="filter-select" onchange="filterAdminPendingTable()">
+                  <option value="ALL">All Dues (Pending + Overdue)</option>
+                  <option value="Overdue">Overdue Only (Yellow)</option>
+                  <option value="Pending">Pending Only (Red)</option>
+                </select>
+              </div>
+              <span class="records-counter" id="admin-pending-count">0 Records</span>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Student Name</th>
+                    <th>Course & Year</th>
+                    <th>Fee Category</th>
+                    <th>Amount</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                    <th>Quick Action</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-pending-fees-tbody">
+                  <tr><td colspan="7" class="text-center py-4">Loading outstanding dues...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VIEW: ADMIN ALL TRANSACTIONS & AUDIT       -->
+        <!-- ========================================== -->
+        <div id="view-admin-transactions" class="view-panel">
+          <div class="view-header">
+            <div>
+              <h1 class="view-title">All Payment Transactions</h1>
+              <p class="view-subtitle">Full transaction journal, simulated audit log, and status override control.</p>
+            </div>
+          </div>
+
+          <div class="content-card">
+            <div class="card-header">
+              <div class="header-filters">
+                <input type="text" id="admin-tx-search" class="search-input" placeholder="Search by Txn ID, student, category..." oninput="filterAdminTransactionsTable()">
+                <select id="admin-tx-status-filter" class="filter-select" onchange="filterAdminTransactionsTable()">
+                  <option value="ALL">All Statuses</option>
+                  <option value="Success">Success</option>
+                  <option value="Failed">Failed</option>
+                  <option value="Pending">Pending</option>
+                </select>
+              </div>
+              <span class="records-counter" id="admin-tx-count">0 Transactions</span>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Transaction ID</th>
+                    <th>Student</th>
+                    <th>Category</th>
+                    <th>Amount</th>
+                    <th>Mode</th>
+                    <th>Date & Time</th>
+                    <th>Status</th>
+                    <th>Receipt / Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-transactions-tbody">
+                  <tr><td colspan="8" class="text-center py-4">Loading transactions...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: SIMULATED PAYMENT CHECKOUT          -->
+  <!-- ========================================== -->
+  <div id="modal-payment-checkout" class="modal-overlay hidden">
+    <div class="modal-dialog checkout-dialog">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <div class="modal-icon-badge"><i class="fa-solid fa-lock"></i></div>
+          <div>
+            <h3>Simulated Online Payment Gateway</h3>
+            <p>Mock Payment Gateway • 12-Hour Hackathon Demo</p>
+          </div>
+        </div>
+        <button class="btn-close" onclick="closePaymentModal()">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Fee Summary Card in Modal -->
+        <div class="checkout-summary-box">
+          <div class="summary-line">
+            <span>Fee Category:</span>
+            <strong id="modal-pay-category">Tuition Fee</strong>
+          </div>
+          <div class="summary-line">
+            <span>Student Name:</span>
+            <strong id="modal-pay-student">Rahul Sharma</strong>
+          </div>
+          <div class="summary-line">
+            <span>Due Date:</span>
+            <span id="modal-pay-duedate">2026-12-15</span>
+          </div>
+          <div class="summary-divider"></div>
+          <div class="summary-line total-line">
+            <span>Total Amount to Pay:</span>
+            <span class="amount-highlight" id="modal-pay-amount">₹45,000.00</span>
+          </div>
+        </div>
+
+        <!-- Payment Method Tabs -->
+        <div class="payment-method-selector">
+          <label class="method-option active" onclick="selectPaymentMethod('upi', this)">
+            <input type="radio" name="pay-method" value="UPI" checked>
+            <i class="fa-solid fa-mobile-screen-button"></i>
+            <span>Instant UPI</span>
+          </label>
+          <label class="method-option" onclick="selectPaymentMethod('card', this)">
+            <input type="radio" name="pay-method" value="Card">
+            <i class="fa-solid fa-credit-card"></i>
+            <span>Debit / Credit Card</span>
+          </label>
+          <label class="method-option" onclick="selectPaymentMethod('netbanking', this)">
+            <input type="radio" name="pay-method" value="NetBanking">
+            <i class="fa-solid fa-landmark"></i>
+            <span>Net Banking</span>
+          </label>
+        </div>
+
+        <!-- Method Form: UPI -->
+        <div id="pay-fields-upi" class="method-fields">
+          <div class="form-group">
+            <label><i class="fa-solid fa-at"></i> UPI ID / VPA</label>
+            <input type="text" id="input-upi-id" value="student@okhdfcbank" placeholder="yourname@upi">
+            <small class="form-hint">Simulated UPI channel (auto-approved instantly).</small>
+          </div>
+        </div>
+
+        <!-- Method Form: Card -->
+        <div id="pay-fields-card" class="method-fields hidden">
+          <div class="form-group">
+            <label><i class="fa-regular fa-credit-card"></i> Card Number</label>
+            <input type="text" id="input-card-num" value="4532 •••• •••• 8892" placeholder="16 digit card number">
+          </div>
+          <div class="form-row">
+            <div class="form-group col-half">
+              <label>Valid Thru</label>
+              <input type="text" value="08/29" placeholder="MM/YY">
+            </div>
+            <div class="form-group col-half">
+              <label>CVV</label>
+              <input type="password" value="888" placeholder="•••">
+            </div>
+          </div>
+        </div>
+
+        <!-- Method Form: Net Banking -->
+        <div id="pay-fields-netbanking" class="method-fields hidden">
+          <div class="form-group">
+            <label><i class="fa-solid fa-building-columns"></i> Choose Bank</label>
+            <select id="input-bank-select">
+              <option value="HDFC">HDFC Bank</option>
+              <option value="ICICI">ICICI Bank</option>
+              <option value="SBI">State Bank of India</option>
+              <option value="Axis">Axis Bank</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="security-note">
+          <i class="fa-solid fa-shield-check text-green"></i>
+          <span>Simulated 256-Bit SSL Mock Gateway • Instant ACID MySQL commit</span>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closePaymentModal()">Cancel</button>
+        <button type="button" class="btn btn-success btn-pay-action" id="btn-execute-payment" onclick="executeSimulatedPayment()">
+          <i class="fa-solid fa-lock"></i>
+          <span>Authorize & Pay <span id="modal-pay-btn-amount">₹0.00</span></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: PAYMENT SUCCESS & RECEIPT CONFIRM   -->
+  <!-- ========================================== -->
+  <div id="modal-payment-success" class="modal-overlay hidden">
+    <div class="modal-dialog success-dialog">
+      <div class="success-header">
+        <div class="success-icon-animated">
+          <i class="fa-solid fa-check"></i>
+        </div>
+        <h2>Payment Successful!</h2>
+        <p>Transaction has been processed & verified in MySQL.</p>
+      </div>
+
+      <div class="success-details-card">
+        <div class="success-line">
+          <span>Transaction ID:</span>
+          <strong class="font-mono text-primary" id="success-tx-id">TXN202611140001</strong>
+        </div>
+        <div class="success-line">
+          <span>Amount Paid:</span>
+          <strong class="text-green text-lg" id="success-amount">₹45,000.00</strong>
+        </div>
+        <div class="success-line">
+          <span>Fee Category:</span>
+          <span id="success-category">Tuition Fee</span>
+        </div>
+        <div class="success-line">
+          <span>Date & Time:</span>
+          <span id="success-date">Nov 14, 2026</span>
+        </div>
+        <div class="success-line">
+          <span>Status:</span>
+          <span class="badge badge-green">Success (Paid)</span>
+        </div>
+      </div>
+
+      <div class="modal-footer center-footer">
+        <button class="btn btn-primary" onclick="viewReceiptFromSuccess()">
+          <i class="fa-solid fa-file-invoice"></i> View & Print Receipt
+        </button>
+        <button class="btn btn-outline-secondary" onclick="closeSuccessModal()">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: OFFICIAL PAYMENT RECEIPT (PRINTABLE) -->
+  <!-- ========================================== -->
+  <div id="modal-receipt-view" class="modal-overlay hidden">
+    <div class="modal-dialog receipt-dialog">
+      <div class="modal-header no-print">
+        <div class="modal-title-wrap">
+          <div class="modal-icon-badge"><i class="fa-solid fa-receipt"></i></div>
+          <div>
+            <h3>Official Fee Receipt</h3>
+            <p>Verification Code & Transaction Voucher</p>
+          </div>
+        </div>
+        <div class="receipt-header-btns">
+          <button class="btn btn-sm btn-primary" onclick="printReceipt()">
+            <i class="fa-solid fa-print"></i> Print / Save PDF
+          </button>
+          <button class="btn-close" onclick="closeReceiptModal()">&times;</button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <!-- Printable Receipt Paper -->
+        <div id="printable-receipt" class="printable-receipt-sheet">
+          <div class="receipt-header">
+            <div class="receipt-org-logo">
+              <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <div class="receipt-org-info">
+              <h2 id="rec-institution-name">SRU Institute of Engineering & Technology</h2>
+              <p id="rec-institution-address">Technology Campus, Knowledge City, Hyderabad - 500081</p>
+              <p class="receipt-doc-title">STUDENT FEE PAYMENT RECEIPT</p>
+            </div>
+            <div class="receipt-qr-mock">
+              <i class="fa-solid fa-qrcode"></i>
+              <small>MOCK VERIFIED</small>
+            </div>
+          </div>
+
+          <div class="receipt-meta-grid">
+            <div class="meta-item">
+              <label>Receipt No:</label>
+              <strong id="rec-number">REC-000001</strong>
+            </div>
+            <div class="meta-item">
+              <label>Transaction ID:</label>
+              <strong class="font-mono" id="rec-tx-id">TXN00000000</strong>
+            </div>
+            <div class="meta-item">
+              <label>Date & Time:</label>
+              <span id="rec-date">14-Nov-2026 11:30 AM</span>
+            </div>
+            <div class="meta-item">
+              <label>Payment Mode:</label>
+              <span id="rec-mode">Online (Simulated)</span>
+            </div>
+          </div>
+
+          <div class="receipt-student-box">
+            <div class="student-box-line">
+              <span>Student Name:</span>
+              <strong id="rec-student-name">Rahul Sharma</strong>
+            </div>
+            <div class="student-box-line">
+              <span>Student ID / Roll:</span>
+              <span id="rec-student-id">SRU-ST-002</span>
+            </div>
+            <div class="student-box-line">
+              <span>Department / Course:</span>
+              <span id="rec-student-course">Computer Science & Engineering</span>
+            </div>
+            <div class="student-box-line">
+              <span>Academic Year:</span>
+              <span id="rec-student-year">Year 3</span>
+            </div>
+          </div>
+
+          <table class="receipt-items-table">
+            <thead>
+              <tr>
+                <th>Sr.</th>
+                <th>Fee Description / Particulars</th>
+                <th>Category</th>
+                <th class="text-right">Amount (₹)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td id="rec-item-desc">Semester Tuition & Academic Fees</td>
+                <td id="rec-item-category">Tuition Fee</td>
+                <td class="text-right font-bold" id="rec-item-amount">₹45,000.00</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3" class="text-right font-bold">TOTAL AMOUNT PAID:</td>
+                <td class="text-right font-bold text-lg" id="rec-total-amount">₹45,000.00</td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <div class="receipt-words-line">
+            <span>Amount in Words:</span>
+            <em id="rec-amount-words">Rupees Forty Five Thousand Only</em>
+          </div>
+
+          <div class="receipt-footer">
+            <div class="receipt-seal">
+              <div class="stamp-circle">
+                <span>ACCOUNTS</span>
+                <i class="fa-solid fa-stamp"></i>
+                <span>PAID</span>
+              </div>
+            </div>
+            <div class="receipt-signature">
+              <div class="sig-line"></div>
+              <span>Authorized Finance Officer</span>
+              <small>System Generated Digital Voucher</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: ADD / EDIT FEE STRUCTURE            -->
+  <!-- ========================================== -->
+  <div id="modal-fee-structure" class="modal-overlay hidden">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="fee-structure-modal-title">Add Fee Structure</h3>
+        <button class="btn-close" onclick="closeFeeStructureModal()">&times;</button>
+      </div>
+      <form id="fee-structure-form" onsubmit="handleSaveFeeStructure(event)">
+        <div class="modal-body">
+          <input type="hidden" id="struct-edit-id">
+          <div class="form-group">
+            <label for="struct-category">Category Name *</label>
+            <input type="text" id="struct-category" placeholder="e.g. Tuition Fee, Hostel Fee, Exam Fee" required>
+          </div>
+          <div class="form-group">
+            <label for="struct-amount">Fee Amount (₹) *</label>
+            <input type="number" id="struct-amount" step="0.01" min="1" placeholder="e.g. 45000" required>
+          </div>
+          <div class="form-group">
+            <label for="struct-duedate">Due Date *</label>
+            <input type="date" id="struct-duedate" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeFeeStructureModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-structure">Save Fee Structure</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: ADD STUDENT (ADMIN)                 -->
+  <!-- ========================================== -->
+  <div id="modal-add-student" class="modal-overlay hidden">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>Enroll New Student</h3>
+        <button class="btn-close" onclick="closeAddStudentModal()">&times;</button>
+      </div>
+      <form id="add-student-form" onsubmit="handleAdminAddStudent(event)">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="new-student-name">Full Name *</label>
+            <input type="text" id="new-student-name" placeholder="e.g. Rohit Verma" required>
+          </div>
+          <div class="form-group">
+            <label for="new-student-email">Email Address *</label>
+            <input type="email" id="new-student-email" placeholder="e.g. rohit@college.edu" required>
+          </div>
+          <div class="form-group">
+            <label for="new-student-course">Course / Department *</label>
+            <input type="text" id="new-student-course" placeholder="e.g. Computer Science & Engineering" value="Computer Science & Engineering" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group col-half">
+              <label for="new-student-year">Academic Year *</label>
+              <select id="new-student-year">
+                <option value="1">Year 1</option>
+                <option value="2">Year 2</option>
+                <option value="3" selected>Year 3</option>
+                <option value="4">Year 4</option>
+              </select>
+            </div>
+            <div class="form-group col-half">
+              <label for="new-student-password">Default Password</label>
+              <input type="text" id="new-student-password" value="student123" required>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeAddStudentModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Enroll Student</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main JavaScript File -->
+  <script src="script.js"></script>
+</body>
+</html>
